@@ -1,0 +1,26 @@
+name: realtime_translator
+description: 实时中英互译 App —— 语音输入即时出译文，联网/离线自动切换。
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # 状态管理：让输入变化能自动驱动界面刷新
+  provider: ^6.1.2
+  # 语音转文字：App 内置语音识别
+  speech_to_text: ^7.0.0
+  # 联网翻译请求
+  http: ^1.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
