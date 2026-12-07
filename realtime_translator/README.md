@@ -10,6 +10,7 @@
 - **混合翻译**：联网用免费翻译 API（支持任意句子），断网自动降级到本地词库（常用词句）
 - **三态处理**：加载中 / 空结果 / 错误（带重试按钮）齐全
 - **离线提示**：使用离线词库时明确提示，避免误导
+- **译文朗读**：只朗读英文译文（中文→英文时）；语音输入结束后自动朗读，手动打字时点译文卡片的「朗读」按钮，再点一次停止。用手机系统语音引擎，音色为系统默认，无需额外权限
 
 ## 目录结构
 
@@ -23,7 +24,8 @@ realtime_translator/
 │   │   ├── language_detector.dart       # 中英语言检测
 │   │   ├── offline_dictionary.dart      # 离线词库（降级用）
 │   │   ├── translation_service.dart     # 联网翻译 + 离线降级
-│   │   └── speech_service.dart          # 语音识别封装
+│   │   ├── speech_service.dart          # 语音识别封装
+│   │   └── tts_service.dart             # 译文朗读（文字转语音）
 │   ├── providers/translator_provider.dart  # 状态管理 + 防抖 + 竞态处理
 │   ├── pages/translator_page.dart       # 主翻译页
 │   └── widgets/
@@ -43,6 +45,15 @@ realtime_translator/
 
 我已经在 `.github/workflows/build-apk.yml` 配好了自动打包，你只需要：
 
+> **最常见的坑**：用网页版传文件夹时，隐藏的 `.github` 文件夹会被漏掉，导致 Actions 里看不到 "Build Android APK"。
+> 解决办法：在 GitHub 仓库页面点 `Add file` → `Create new file`，文件名直接填 `.github/workflows/build-apk.yml`（GitHub 会自动建目录），
+> 把本仓库 `.github/workflows/build-apk.yml` 的内容完整粘贴进去 → `Commit new file`。然后刷新 Actions 就能看到工作流了。
+
+> **第二个坑**：如果构建报错 `Build failed due to use of deleted Android v1 embedding`，
+> 是因为仓库里只有 `AndroidManifest.xml`，缺 `build.gradle` / `MainActivity` 等安卓脚手架。
+> 最新版本的工作流已内置修复：构建前自动执行 `flutter create . --platforms android` 补全脚手架，
+> 并自动注入网络/麦克风权限与中文 App 名。把最新的 `.github/workflows/build-apk.yml` 内容更新到仓库即可。
+
 > 你的仓库已存在时，用下面这套（克隆已有仓库 → 复制文件 → 推送）。如果是全新仓库还没建，才用"新建仓库"流程。
 
 1. 下载安装 **GitHub Desktop**（desktop.github.com），用 GitHub 账号登录。
@@ -58,7 +69,7 @@ realtime_translator/
 8. 点右上 **Push origin** → 等几秒 → 打开 `github.com/Luciano-cheng/Translator` 刷新，确认文件都在。
 9. 点仓库顶部 **Actions** 标签 → 左侧点 **Build Android APK** → 点 **Run workflow** → 绿色按钮运行。
 10. 等 3–8 分钟，跑完后点进这次任务，页面底部 **Artifacts** 里有个 `app-release-apk`，下载并解压，得到 `app-release.apk`。
-8. 把这个 APK 文件传到手机（微信文件传输助手 / USB 数据线 / 网盘都行），在手机上点开安装。
+11. 把这个 APK 文件传到手机（微信文件传输助手 / USB 数据线 / 网盘都行），在手机上点开安装。
    - 首次安装需允许「安装未知来源应用」（系统提示时点允许）。
 
 > 注意：GitHub 仓库必须是 Public 才能免登录下载构建产物（或用自己的账号登录下载）。

@@ -16,6 +16,8 @@ dependencies:
   speech_to_text: ^7.0.0
   # 联网翻译请求
   http: ^1.2.2
+  # 文字转语音：把译文读出来（用系统内置语音引擎）
+  flutter_tts: ^4.2.0
 
 dev_dependencies:
   flutter_test:

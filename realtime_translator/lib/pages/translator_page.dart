@@ -70,12 +70,15 @@ class TranslatorPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
 
-                  // —— 译文卡片（只读）——
+                  // —— 译文卡片（只读，英文译文可点喇叭朗读）——
                   ResultCard(
                     label: '译文',
                     text: vm.translatedText,
                     isEditable: false,
                     onChanged: (_) {},
+                    canSpeak: vm.canSpeak,
+                    isSpeaking: vm.isSpeaking,
+                    onSpeak: vm.isSpeaking ? vm.stopSpeaking : vm.speak,
                   ),
 
                   // —— 加载 / 空 / 错误 / 离线提示 ——
