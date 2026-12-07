@@ -14,19 +14,46 @@ jobs:
     steps:
       - name: 拉取源码
         uses: actions/checkout@v4
+
       - name: 安装 Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: 安装 Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+
+      - name: 补全安卓项目结构并注入权限
+        shell: bash
+        run: |
+          rm -rf android
+          flutter create . --platforms android --org com.example
+          python3 - <<'PYEOF'
+          path = 'android/app/src/main/AndroidManifest.xml'
+          with open(path, encoding='utf-8') as f:
+              content = f.read()
+          perms = (
+              '    <uses-permission android:name="android.permission.INTERNET" />\n'
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+          )
+          marker = '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+          if marker in content and 'android.permission.RECORD_AUDIO' not in content:
+              content = content.replace(marker, marker + '\n' + perms, 1)
+          content = content.replace('android:label="realtime_translator"', 'android:label="实时翻译"')
+          with open(path, 'w', encoding='utf-8') as f:
+              f.write(content)
+          print('权限与 App 名称注入完成')
+          PYEOF
+
       - name: 拉取依赖
         run: flutter pub get
+
       - name: 打包 APK
         run: flutter build apk --release
+
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4
         with:
