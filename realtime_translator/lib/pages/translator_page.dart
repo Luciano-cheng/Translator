@@ -63,12 +63,27 @@ class TranslatorPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
 
-                  // —— 麦克风按钮：按住说话 / 点击开始 ——
+                  // —— 麦克风按钮 + 状态文字 ——
                   _MicButton(
                     isListening: vm.isListening,
+                    isActuallyListening: vm.isActuallyListening,
                     onTap: vm.toggleListening,
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 6),
+                  Text(
+                    vm.isActuallyListening
+                        ? '正在聆听，请说话…'
+                        : (vm.isListening ? '正在启动语音识别…' : '点击麦克风说话'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: vm.isActuallyListening
+                          ? const Color(0xFFD64545)
+                          : const Color(0xFF9AA3B2),
+                      fontWeight: vm.isActuallyListening ? FontWeight.w600 : FontWeight.normal,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
 
                   // —— 译文卡片（只读，英文译文可点喇叭朗读）——
                   ResultCard(
@@ -142,9 +157,14 @@ class _SpeechLanguageButton extends StatelessWidget {
 
 /// 麦克风按钮：点击开始/停止识别，识别中有波纹动画
 class _MicButton extends StatelessWidget {
-  const _MicButton({required this.isListening, required this.onTap});
+  const _MicButton({
+    required this.isListening,
+    required this.isActuallyListening,
+    required this.onTap,
+  });
 
   final bool isListening;
+  final bool isActuallyListening;
   final VoidCallback onTap;
 
   @override
@@ -163,8 +183,8 @@ class _MicButton extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: color.withOpacity(0.35),
-                blurRadius: isListening ? 24 : 12,
-                spreadRadius: isListening ? 6 : 0,
+                blurRadius: isActuallyListening ? 24 : 12,
+                spreadRadius: isActuallyListening ? 6 : 0,
               ),
             ],
           ),

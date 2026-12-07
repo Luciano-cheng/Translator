@@ -152,34 +152,67 @@ class TranslatorProvider with ChangeNotifier {
 
   // ——— 语音识别 ———
 
+  /// 是否真正进入了聆听状态（区别于"点了按钮"）
+  bool _isActuallyListening = false;
+  bool get isActuallyListening => _isActuallyListening;
+
+  Timer? _noResultTimer;
+  static const _noResultTimeout = Duration(seconds: 6);
+
   /// 点击麦克风：开始/停止识别
   Future<void> toggleListening() async {
     if (_isListening) {
       await _speechService.stop();
       _isListening = false;
+      _isActuallyListening = false;
+      _noResultTimer?.cancel();
       notifyListeners();
       return;
     }
 
     _clearError();
     _isListening = true;
+    _isActuallyListening = false;
     notifyListeners();
+
+    // 兜底：如果 6 秒内一个字都没识别出来，给出明确提示（常见于缺语音服务的机型）
+    _noResultTimer?.cancel();
+    _noResultTimer = Timer(_noResultTimeout, () {
+      if (_isListening && _sourceText.trim().isEmpty) {
+        _isListening = false;
+        _isActuallyListening = false;
+        _status = UiStatus.error;
+        _errorMessage = '没识别到语音：请确认已授权麦克风，且手机装有语音识别服务（小米可尝试安装 Google 语音服务）。也可以直接打字输入';
+        notifyListeners();
+      }
+    });
 
     await _speechService.listen(
       localeId: speechLocaleId,
       onText: (words, isFinal) {
+        // 有文字回来了，取消"无结果"计时器
+        if (words.trim().isNotEmpty) _noResultTimer?.cancel();
         // 中间结果也实时刷新译文，实现「边说边译」
         // 只有最终结果(finalResult)才标记为需要自动朗读，避免说到一半就念
         onInputChanged(words, fromSpeech: isFinal);
       },
       onError: (message) {
+        _noResultTimer?.cancel();
         _isListening = false;
+        _isActuallyListening = false;
         _status = UiStatus.error;
         _errorMessage = '语音识别失败：$message';
         notifyListeners();
       },
+      onListening: () {
+        // 系统真正开始聆听，此时提示用户"请说话"
+        _isActuallyListening = true;
+        notifyListeners();
+      },
       onDone: () {
+        _noResultTimer?.cancel();
         _isListening = false;
+        _isActuallyListening = false;
         notifyListeners();
       },
     );
@@ -249,6 +282,7 @@ class TranslatorProvider with ChangeNotifier {
   @override
   void dispose() {
     _debounce?.cancel();
+    _noResultTimer?.cancel();
     _speechService.dispose();
     _translationService.dispose();
     _ttsService.dispose();
